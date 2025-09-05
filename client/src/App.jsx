@@ -11,7 +11,7 @@ const App = () => {
   const { authUser, isLoading } = useContext(AuthContext);
 
   return (
-    <div className="bg-[url('./src/assets/bgImage.svg')] bg-center bg-contain h-full bg-no-repeat bg-black">
+    <div className="bg-[url('/bgImage.svg')] bg-center bg-contain h-full bg-no-repeat bg-black">
       <Toaster />
       <Routes>
         <Route
