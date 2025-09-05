@@ -64,8 +64,8 @@ app.get("/api/status", (req, res) => {
 app.use("/api/auth", userRouter);
 app.use("/api/messages", messageRouter);
 
-// ✅ Connect DB
-await connectDB();
+// ✅ Connect DB - FIXED THIS LINE
+connectDB();
 
 // ✅ Start server locally, let Vercel handle prod
 if (process.env.NODE_ENV !== "production") {
