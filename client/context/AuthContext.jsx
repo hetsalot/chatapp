@@ -26,7 +26,6 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (err) {
       console.error("Auth check error:", err);
-      toast.error(err.response?.data?.message || "Authentication failed");
     }
   };
 
