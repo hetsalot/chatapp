@@ -62,8 +62,7 @@ app.get("/api/status", (req, res) => {
   res.send("API is running...");
 });
 app.use("/api/auth", userRouter);
-app.use("/api/messages", messageRouter);
-
+app.use("/api/messages", messageRouter); 
 // ✅ Connect DB - FIXED THIS LINE
 connectDB();
 
