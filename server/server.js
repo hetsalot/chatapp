@@ -18,11 +18,17 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const server = http.createServer(app);
 
-// ✅ Configure Socket.IO with frontend origin
+// Allowed frontend origins (local + deployed)
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://chatapp-frontend-eight-puce.vercel.app",
+];
+
+// ✅ Configure Socket.IO with multiple origins
 export const io = new Server(server, {
   cors: {
-    origin: "https://chatapp-frontend-eight-puce.vercel.app",
-    methods: ["GET", "POST"],
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   },
 });
@@ -48,22 +54,33 @@ io.on("connection", (socket) => {
 
 // ✅ Middlewares
 app.use(express.json({ limit: "4mb" }));
+
 app.use(
   cors({
-    origin: "https://chatapp-frontend-eight-puce.vercel.app",
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like Postman, server-to-server)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   })
 );
-app.options("*", cors()); // handle preflight
+
+// ✅ Handle all preflight requests
+app.options("*", cors());
 
 // ✅ Routes
 app.get("/api/status", (req, res) => {
   res.send("API is running...");
 });
 app.use("/api/auth", userRouter);
-app.use("/api/messages", messageRouter); 
-// ✅ Connect DB - FIXED THIS LINE
+app.use("/api/messages", messageRouter);
+
+// ✅ Connect DB
 connectDB();
 
 // ✅ Start server locally, let Vercel handle prod

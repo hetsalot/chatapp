@@ -19,13 +19,19 @@ export const AuthProvider = ({ children }) => {
   // check if user is authenticated
   const checkAuth = async () => {
     try {
+      if (!token) return; // no token, skip
+      axios.defaults.headers.common["token"] = token; // ensure header is set
       const { data } = await axios.get("/api/auth/check");
+
       if (data.success) {
         setAuthUser(data.user);
         connectSocket(data.user);
+      } else {
+        logout();
       }
     } catch (err) {
       console.error("Auth check error:", err);
+      logout(); // clear if invalid token
     }
   };
 
