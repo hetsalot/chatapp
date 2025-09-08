@@ -21,6 +21,7 @@ const server = http.createServer(app);
 // Allowed frontend origins (local + deployed)
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://localhost:3000",
   "https://chatapp-frontend-eight-puce.vercel.app",
 ];
 
@@ -52,31 +53,47 @@ io.on("connection", (socket) => {
   });
 });
 
-// ✅ Middlewares
-app.use(express.json({ limit: "4mb" }));
-
+// ✅ FIXED CORS CONFIGURATION FOR VERCEL
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like Postman, server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (like Postman, server-to-server, Vercel functions)
+      if (!origin) return callback(null, true);
+      
+      if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
+        console.log("❌ CORS blocked origin:", origin);
         callback(new Error("Not allowed by CORS"));
       }
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "token"], // Added 'token' header
   })
 );
 
-// ✅ Handle all preflight requests
-app.options("*", cors());
+// ✅ Middlewares
+app.use(express.json({ limit: "4mb" }));
+
+// ✅ Handle all preflight requests EXPLICITLY
+app.options("*", (req, res) => {
+  res.header("Access-Control-Allow-Origin", req.headers.origin);
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, token");
+  res.header("Access-Control-Allow-Credentials", "true");
+  res.status(200).send();
+});
 
 // ✅ Routes
-app.get("/api/status", (req, res) => {
-  res.send("API is running...");
+app.get("/", (req, res) => {
+  res.send("Chat App Backend is running...");
 });
+
+app.get("/api/status", (req, res) => {
+  res.json({ success: true, message: "API is running..." });
+});
+
 app.use("/api/auth", userRouter);
 app.use("/api/messages", messageRouter);
 
@@ -91,5 +108,5 @@ if (process.env.NODE_ENV !== "production") {
   });
 }
 
-// ✅ Export for Vercel
-export default server;
+// ✅ Export for Vercel (Important: export the app, not server for Vercel)
+export default app;
