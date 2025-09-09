@@ -18,11 +18,13 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const server = http.createServer(app);
 
-// Allowed frontend origins (local + deployed)
+// ✅ UPDATED: Dynamic allowed origins
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
-  "https://chatapp-frontend-eight-puce.vercel.app",
+  "http://localhost:5174", // backup local port
+  // Add your actual Vercel URL here after frontend deployment
+  // "https://your-vercel-app.vercel.app"
 ];
 
 // ✅ Configure Socket.IO with multiple origins
@@ -53,11 +55,11 @@ io.on("connection", (socket) => {
   });
 });
 
-// ✅ FIXED CORS CONFIGURATION FOR VERCEL
+// ✅ CORS CONFIGURATION
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like Postman, server-to-server, Vercel functions)
+      // Allow requests with no origin (like Postman, server-to-server)
       if (!origin) return callback(null, true);
       
       if (allowedOrigins.includes(origin)) {
@@ -69,14 +71,14 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "token"], // Added 'token' header
+    allowedHeaders: ["Content-Type", "Authorization", "token"],
   })
 );
 
 // ✅ Middlewares
 app.use(express.json({ limit: "4mb" }));
 
-// ✅ Handle all preflight requests EXPLICITLY
+// ✅ Handle preflight requests
 app.options("*", (req, res) => {
   res.header("Access-Control-Allow-Origin", req.headers.origin);
   res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -100,13 +102,9 @@ app.use("/api/messages", messageRouter);
 // ✅ Connect DB
 connectDB();
 
-// ✅ Start server locally, let Vercel handle prod
-if (process.env.NODE_ENV !== "production") {
-  const PORT = process.env.PORT || 5000;
-  server.listen(PORT, () => {
-    console.log("Server running on port", PORT);
-  });
-}
-
-// ✅ Export for Vercel (Important: export the app, not server for Vercel)
-export default app;
+// ✅ FIXED: Start server in ALL environments
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+});
