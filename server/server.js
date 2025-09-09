@@ -22,9 +22,8 @@ const server = http.createServer(app);
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
-  "http://localhost:5174", // backup local port
-  // Add your actual Vercel URL here after frontend deployment
-  // "https://your-vercel-app.vercel.app"
+  "http://localhost:5174",
+  "https://chatapp-gk6y5o5hx-hetsalots-projects.vercel.app", // Add this line
 ];
 
 // ✅ Configure Socket.IO with multiple origins
