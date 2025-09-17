@@ -9,7 +9,7 @@ import { Server } from "socket.io";
 
 dotenv.config();
 
-// ✅ Ensure JWT_SECRET exists
+//Ensure JWT_SECRET exists
 if (!process.env.JWT_SECRET) {
   console.error("❌ JWT_SECRET missing in .env file");
   process.exit(1);
@@ -18,15 +18,15 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const server = http.createServer(app);
 
-// ✅ UPDATED: Dynamic allowed origins
+//UPDATED: Dynamic allowed origins
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
   "http://localhost:5174",
-  "https://chatapp-gk6y5o5hx-hetsalots-projects.vercel.app", // Add this line
+  "https://chatapp-gk6y5o5hx-hetsalots-projects.vercel.app", 
 ];
 
-// ✅ Configure Socket.IO with multiple origins
+//configure Socket.IO with multiple origins
 export const io = new Server(server, {
   cors: {
     origin: allowedOrigins,
@@ -36,7 +36,7 @@ export const io = new Server(server, {
 });
 
 // Store online users
-export const userSocketMap = {}; // userid : socketid
+export const userSocketMap = {}; 
 
 // Socket.IO connection handler
 io.on("connection", (socket) => {
@@ -54,17 +54,17 @@ io.on("connection", (socket) => {
   });
 });
 
-// ✅ CORS CONFIGURATION
+//cors
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like Postman, server-to-server)
+      
       if (!origin) return callback(null, true);
       
       if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        console.log("❌ CORS blocked origin:", origin);
+        console.log("CORS blocked origin:", origin);
         callback(new Error("Not allowed by CORS"));
       }
     },
@@ -74,10 +74,10 @@ app.use(
   })
 );
 
-// ✅ Middlewares
+//Middlewares
 app.use(express.json({ limit: "4mb" }));
 
-// ✅ Handle preflight requests
+//Handle preflight requests
 app.options("*", (req, res) => {
   res.header("Access-Control-Allow-Origin", req.headers.origin);
   res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -86,7 +86,7 @@ app.options("*", (req, res) => {
   res.status(200).send();
 });
 
-// ✅ Routes
+//Routes
 app.get("/", (req, res) => {
   res.send("Chat App Backend is running...");
 });
@@ -98,10 +98,10 @@ app.get("/api/status", (req, res) => {
 app.use("/api/auth", userRouter);
 app.use("/api/messages", messageRouter);
 
-// ✅ Connect DB
+//connect db
 connectDB();
 
-// ✅ FIXED: Start server in ALL environments
+// start server in ALL environments
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
